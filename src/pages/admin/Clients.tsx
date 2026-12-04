@@ -27,8 +27,8 @@ export default function Clients() {
   async function handleDelete(client: Client) {
     const submissionCount = submissions.filter(s => s.clientId === client.id).length
     const message = submissionCount
-      ? `Delete ${client.name} and their ${submissionCount} submission${submissionCount === 1 ? '' : 's'}? This cannot be undone.`
-      : `Delete ${client.name}? This cannot be undone.`
+      ? `Deactivate ${client.name}? Their ${submissionCount} historical submission${submissionCount === 1 ? '' : 's'} will be kept.`
+      : `Deactivate ${client.name}? They will no longer be able to sign in.`
     if (!confirm(message)) return
     try {
       await deleteClient(client.id)
@@ -66,8 +66,8 @@ export default function Clients() {
                   <Button variant="ghost" onClick={() => setEditing(c)}>
                     Manage
                   </Button>
-                  <Button variant="danger" onClick={() => void handleDelete(c)}>
-                    Delete
+                  <Button variant="danger" onClick={() => void handleDelete(c)} disabled={!c.active}>
+                    Deactivate
                   </Button>
                 </Cell>
               </Row>

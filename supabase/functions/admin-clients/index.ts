@@ -115,14 +115,8 @@ Deno.serve(async (req) => {
     const id = String(body.id ?? '')
     if (!id) return json({ error: 'id is required' }, 400)
     if (id === userData.user.id) return json({ error: 'You cannot delete your own administrator account' }, 400)
-
-    // Submissions restrict deletion of a client profile. Remove the
-    // client-owned records first; their profile and barangay assignments then
-    // cascade when the Auth user is deleted.
-    const { error: submissionsErr } = await admin.from('submissions').delete().eq('client_id', id)
-    if (submissionsErr) return json({ error: submissionsErr.message }, 400)
-    const { error: deleteErr } = await admin.auth.admin.deleteUser(id)
-    if (deleteErr) return json({ error: deleteErr.message }, 400)
+    const { error: deactivateErr } = await admin.from('profiles').update({ active: false }).eq('id', id)
+    if (deactivateErr) return json({ error: deactivateErr.message }, 400)
     return json({ ok: true })
   }
 

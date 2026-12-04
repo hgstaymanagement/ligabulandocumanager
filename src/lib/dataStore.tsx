@@ -338,9 +338,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function deleteClient(id: string) {
-    await invokeAdminClients({ action: 'delete', id })
-    setClients(cs => cs.filter(c => c.id !== id))
-    setSubmissions(ss => ss.filter(s => s.clientId !== id))
+    await invokeAdminClients({ action: 'set_active', id, active: false })
+    setClients(cs => cs.map(c => (c.id === id ? { ...c, active: false } : c)))
   }
 
   function updateClientBarangays(id: string, barangayIds: string[]) {
