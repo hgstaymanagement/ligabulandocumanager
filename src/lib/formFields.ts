@@ -44,11 +44,15 @@ export function getFillableInputElements(elements: FormElement[]): FormElement[]
  * render in the document where they occur and are collected in the fill
  * panel just like ordinary form inputs. */
 export function getInlineTextInputs(elements: FormElement[]): InlineTextInput[] {
-  return elements.flatMap(el =>
-    el.type === 'dynamic_text'
-      ? (el.tokens ?? [])
-          .filter(token => token.type === 'input' && !!token.fieldId)
-          .map(token => ({ id: token.fieldId!, label: token.label || token.fieldId!, elementId: el.id }))
-      : []
-  )
+  const seen = new Set<string>()
+  return elements.flatMap(el => {
+    if (el.type !== 'dynamic_text') return []
+    return (el.tokens ?? [])
+      .filter(token => token.type === 'input' && !!token.fieldId)
+      .flatMap(token => {
+        if (seen.has(token.fieldId!)) return []
+        seen.add(token.fieldId!)
+        return [{ id: token.fieldId!, label: token.label || token.fieldId!, elementId: el.id }]
+      })
+  })
 }

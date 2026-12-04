@@ -211,7 +211,6 @@ function tokensToTemplate(tokens?: FormElement['tokens']) {
 
 function templateToTokens(template: string): DynamicTextToken[] {
   const parts = template.split(/(\{\{[a-zA-Z0-9_]+\}\}|\[\[[^\]\n]+\]\])/g).filter(Boolean)
-  const usedInputIds = new Map<string, number>()
   return parts.map(p => {
     const m = p.match(/^\{\{([a-zA-Z0-9_]+)\}\}$/)
     if (m) return { type: 'field' as const, fieldId: m[1] }
@@ -219,9 +218,7 @@ function templateToTokens(template: string): DynamicTextToken[] {
     if (input) {
       const label = input[1].trim()
       const base = `inline_${label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'entry'}`
-      const count = (usedInputIds.get(base) ?? 0) + 1
-      usedInputIds.set(base, count)
-      return { type: 'input' as const, fieldId: count === 1 ? base : `${base}_${count}`, label }
+      return { type: 'input' as const, fieldId: base, label }
     }
     return { type: 'text' as const, value: p }
   })
