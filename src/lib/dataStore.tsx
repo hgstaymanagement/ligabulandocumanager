@@ -41,8 +41,10 @@ interface Ctx {
   updateForm: (id: string, updater: (f: ProcurementForm) => ProcurementForm) => void
   createForm: () => Promise<string>
   createNewVersion: (formId: string) => Promise<void>
+  deleteForm: (id: string) => Promise<void>
 
   createClient: (name: string, loginId: string, password: string, barangayIds: string[]) => Promise<void>
+  deleteClient: (id: string) => Promise<void>
   updateClientBarangays: (id: string, barangayIds: string[]) => void
   updateClientPassword: (id: string, password: string) => void
   toggleClientActive: (id: string) => void
@@ -318,10 +320,27 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     if (formErr) setError(formErr.message)
   }
 
+  async function deleteForm(id: string) {
+    // Submissions reference forms and form versions with RESTRICT, so remove
+    // the form's submissions before deleting the form and its versions.
+    const { error: submissionsErr } = await supabase.from('submissions').delete().eq('form_id', id)
+    throwIfError(submissionsErr)
+    const { error: formErr } = await supabase.from('forms').delete().eq('id', id)
+    throwIfError(formErr)
+    setForms(fs => fs.filter(f => f.id !== id))
+    setSubmissions(ss => ss.filter(s => s.formId !== id))
+  }
+
   async function createClient(name: string, loginId: string, password: string, barangayIds: string[]) {
     const data = await invokeAdminClients({ action: 'create', name, loginId, password, barangayIds })
     const id = String(data.id)
     setClients(cs => [{ id, name, loginId, active: true, barangayIds }, ...cs])
+  }
+
+  async function deleteClient(id: string) {
+    await invokeAdminClients({ action: 'delete', id })
+    setClients(cs => cs.filter(c => c.id !== id))
+    setSubmissions(ss => ss.filter(s => s.clientId !== id))
   }
 
   function updateClientBarangays(id: string, barangayIds: string[]) {
@@ -490,7 +509,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     updateForm,
     createForm,
     createNewVersion,
+    deleteForm,
     createClient,
+    deleteClient,
     updateClientBarangays,
     updateClientPassword,
     toggleClientActive,

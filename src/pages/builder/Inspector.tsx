@@ -103,6 +103,7 @@ export default function Inspector({
 
       {element.type === 'dynamic_text' && (
         <DynamicTextEditor
+          key={element.id}
           tokens={element.tokens}
           fillableFields={fillableFields}
           onChange={tokens => onChange({ tokens })}

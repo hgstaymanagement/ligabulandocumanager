@@ -4,7 +4,7 @@ import type { Client, Barangay } from '../../lib/types'
 import { PageHeader, Button, StatusPill, LedgerTable, Row, Cell, Field, inputCls } from '../../components/ui'
 
 export default function Clients() {
-  const { clients, barangays, createClient, updateClientBarangays, updateClientPassword, toggleClientActive } = useAppData()
+  const { clients, barangays, submissions, createClient, deleteClient, updateClientBarangays, updateClientPassword, toggleClientActive } = useAppData()
   const [editing, setEditing] = useState<Client | null>(null)
   const [settingPassword, setSettingPassword] = useState<Client | null>(null)
   const [creating, setCreating] = useState(false)
@@ -22,6 +22,19 @@ export default function Clients() {
   function handleCreate(name: string, loginId: string, password: string, barangayIds: string[]) {
     createClient(name, loginId, password, barangayIds)
     setCreating(false)
+  }
+
+  async function handleDelete(client: Client) {
+    const submissionCount = submissions.filter(s => s.clientId === client.id).length
+    const message = submissionCount
+      ? `Delete ${client.name} and their ${submissionCount} submission${submissionCount === 1 ? '' : 's'}? This cannot be undone.`
+      : `Delete ${client.name}? This cannot be undone.`
+    if (!confirm(message)) return
+    try {
+      await deleteClient(client.id)
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Could not delete the client.')
+    }
   }
 
   return (
@@ -52,6 +65,9 @@ export default function Clients() {
                   </Button>
                   <Button variant="ghost" onClick={() => setEditing(c)}>
                     Manage
+                  </Button>
+                  <Button variant="danger" onClick={() => void handleDelete(c)}>
+                    Delete
                   </Button>
                 </Cell>
               </Row>

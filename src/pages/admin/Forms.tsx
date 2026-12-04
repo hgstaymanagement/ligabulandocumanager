@@ -4,7 +4,22 @@ import { PageHeader, Button, StatusPill, LedgerTable, Row, Cell } from '../../co
 
 export default function Forms() {
   const navigate = useNavigate()
-  const { forms } = useAppData()
+  const { forms, submissions, deleteForm } = useAppData()
+
+  async function handleDelete(formId: string) {
+    const form = forms.find(f => f.id === formId)
+    if (!form) return
+    const submissionCount = submissions.filter(s => s.formId === formId).length
+    const message = submissionCount
+      ? `Delete “${form.name}” and its ${submissionCount} submission${submissionCount === 1 ? '' : 's'}? This cannot be undone.`
+      : `Delete “${form.name}”? This cannot be undone.`
+    if (!confirm(message)) return
+    try {
+      await deleteForm(formId)
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Could not delete the form.')
+    }
+  }
 
   return (
     <div>
@@ -28,7 +43,14 @@ export default function Forms() {
                 <Cell>
                   <StatusPill status={f.published ? 'published' : 'unpublished'} />
                 </Cell>
-                <Cell className="text-right text-bottle-600">Open →</Cell>
+                <Cell className="text-right whitespace-nowrap">
+                  <Button variant="ghost" onClick={event => { event.stopPropagation(); navigate(`/admin/forms/${f.id}`) }}>
+                    Open
+                  </Button>
+                  <Button variant="danger" onClick={event => { event.stopPropagation(); void handleDelete(f.id) }}>
+                    Delete
+                  </Button>
+                </Cell>
               </Row>
             ))}
           </LedgerTable>
