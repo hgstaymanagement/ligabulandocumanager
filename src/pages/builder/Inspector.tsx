@@ -80,6 +80,23 @@ export default function Inspector({
         </Field>
       )}
 
+      {(element.source === 'input' || element.type === 'checkbox') && element.type !== 'table' && (
+        <Field label="Entry behavior" hint="Use one fill field for repeated information across the document.">
+          <select
+            className={inputCls}
+            value={element.linkedFieldId ?? ''}
+            onChange={e => onChange({ linkedFieldId: e.target.value || undefined })}
+          >
+            <option value="">Separate fillable field</option>
+            {fillableFields.map(field => (
+              <option key={field.id} value={field.id}>
+                Link to “{field.label}”
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+
       {element.source === 'calculated' && (
         <Field label="Formula" hint="Reference other fields by their label, e.g. quantity * unit_price">
           <input

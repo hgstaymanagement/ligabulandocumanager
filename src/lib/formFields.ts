@@ -33,6 +33,7 @@ export function getFillableInputElements(elements: FormElement[]): FormElement[]
     e =>
       e.page === 1 &&
       (e.source === 'input' || e.type === 'checkbox') &&
+      !e.linkedFieldId &&
       e.type !== 'table' &&
       e.type !== 'static_text' &&
       e.type !== 'section_heading'

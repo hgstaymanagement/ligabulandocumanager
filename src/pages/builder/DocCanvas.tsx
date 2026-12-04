@@ -328,6 +328,7 @@ function ElementContent({ el }: { el: FormElement }) {
           <div className="text-[11px] text-ink/50 mb-0.5">
             {el.label}
             {el.source === 'database' && <span className="text-bottle-600"> · db</span>}
+            {el.linkedFieldId && <span className="text-bottle-600"> · linked</span>}
             {el.source === 'calculated' && <span className="text-brass-600"> · calc</span>}
           </div>
           <div className="border-b border-ink/50 h-4" />

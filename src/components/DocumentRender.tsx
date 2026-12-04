@@ -59,7 +59,7 @@ export default function DocumentRender({
 }
 
 function resolveValue(el: FormElement, data: RenderData) {
-  const key = el.databaseField ?? el.id
+  const key = el.databaseField ?? el.linkedFieldId ?? el.id
   return data[key]
 }
 

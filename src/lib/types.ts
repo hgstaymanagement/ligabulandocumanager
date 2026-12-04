@@ -117,6 +117,7 @@ export interface FormElement {
   required?: boolean
   options?: string[] // dropdown/radio
   databaseField?: string // e.g. 'punong_barangay'
+  linkedFieldId?: string // reuse the value from another fillable input
   formula?: string // for calculated fields
   tokens?: DynamicTextToken[] // for dynamic_text
   paragraphStyle?: ParagraphStyle // for dynamic_text, static_text, section_heading
